@@ -28,3 +28,4 @@ Thumbs.db
 *.fcpxml
 raw/
 exports/
+public/videos/copy_*.mov

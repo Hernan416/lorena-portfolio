@@ -126,7 +126,9 @@ export function CinemaModal({ project, onClose }: CinemaModalProps) {
                 : { type: 'spring', bounce: 0, duration: 0.42 }
             }
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-5xl overflow-hidden rounded-2xl border border-[var(--border-on-dark)] bg-[var(--bg-cinema)] text-[var(--ink-on-dark)] shadow-[0_40px_100px_-20px_rgba(0,0,0,0.75)]"
+            className={`w-full overflow-hidden rounded-2xl border border-[var(--border-on-dark)] bg-[var(--bg-cinema)] text-[var(--ink-on-dark)] shadow-[0_40px_100px_-20px_rgba(0,0,0,0.75)] ${
+              project.aspect === 'vertical' ? 'max-w-lg' : 'max-w-5xl'
+            }`}
           >
             {/* Header bar */}
             <div className="flex items-center justify-between border-b border-[var(--border-on-dark)] px-5 py-3.5 sm:px-6">
@@ -150,7 +152,13 @@ export function CinemaModal({ project, onClose }: CinemaModalProps) {
             </div>
 
             {/* Video viewport */}
-            <div className="relative aspect-video w-full bg-black">
+            <div
+              className={`relative w-full bg-black ${
+                project.aspect === 'vertical'
+                  ? 'mx-auto flex h-[62vh] max-h-[680px] items-center justify-center'
+                  : 'aspect-video'
+              }`}
+            >
               {!videoMissing ? (
                 <video
                   ref={videoRef}

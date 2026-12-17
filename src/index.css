@@ -82,6 +82,13 @@
   }
 }
 
+/* Subtle warm golden-yellow pinpoint texture for light editorial canvas */
+.bg-dot-canvas {
+  background-color: var(--bg-canvas);
+  background-image: radial-gradient(rgba(226, 173, 24, 0.28) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
 /* Display typography with optical sizing & size-specific tracking */
 .font-display {
   font-family: var(--font-display);

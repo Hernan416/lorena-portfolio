@@ -11,10 +11,7 @@ export interface VideoProject {
   role: string;
   summary: string;
   craftNote: string;
-  /**
-   * Ruta del archivo de video dentro de /public/videos/
-   * Ejemplo: '/videos/proyecto-1.mp4'
-   */
+  aspect?: 'vertical' | 'horizontal';
   videoSrc: string;
   posterSrc: string;
   featured?: boolean;
@@ -28,65 +25,87 @@ export const PORTFOLIO_PROFILE = {
   instagram: 'https://instagram.com',
   vimeo: 'https://vimeo.com',
   linkedin: 'https://linkedin.com',
-  showreelSrc: '/videos/proyecto-1.mp4',
+  showreelSrc: '/videos/proyecto-2.mp4',
   showreelPoster: '/images/frame-campana.jpg',
 };
 
 export const VIDEO_PROJECTS: VideoProject[] = [
   {
-    id: 'solsticio-atelier',
-    title: 'Solsticio en Lino',
-    category: 'Campaña de Marca',
+    id: 'pieza-02',
+    title: 'Narrativa en Detalle',
+    category: 'Campaña Visual',
     year: '2026',
-    duration: '01:48',
-    timecode: '00:01:48:12',
-    fps: '24 FPS',
-    resolution: '4K ProRes',
-    client: 'Atelier Solís',
-    role: 'Montaje, Ritmo & Color',
+    duration: '00:29',
+    timecode: '00:00:29:21',
+    fps: '60 FPS',
+    resolution: '1080×1920',
+    client: 'Producción Editorial',
+    role: 'Montaje Narrativo & Sonido',
     summary:
-      'Pieza editorial de lanzamiento construida alrededor de la luz natural y el silencio. Cortes respirados que acompañan el movimiento textil sin acelerar la mirada.',
+      'Secuencia vertical que combina cadencia pausada y cortes expresivos, integrando atmósfera sonora y encuadres limpios para contar una historia completa en segundos.',
     craftNote:
-      'Editado sobre pulso acústico orgánico con corrección de color cálida inspirada en emulsión de 35 mm.',
-    videoSrc: '/videos/proyecto-1.mp4',
-    posterSrc: '/images/frame-campana.jpg',
+      'Transiciones limpias por movimiento y mezcla de audio balanceada para móvil.',
+    aspect: 'vertical',
+    videoSrc: '/videos/proyecto-2.mp4',
+    posterSrc: '/images/poster-2.jpg',
     featured: true,
   },
   {
-    id: 'manos-de-barro',
-    title: 'Manos de Barro',
-    category: 'Corto Documental',
-    year: '2025',
-    duration: '03:15',
-    timecode: '00:03:15:06',
-    fps: '24 FPS',
-    resolution: '4K RAW',
-    client: 'Taller Tierra Viva',
-    role: 'Montaje Narrativo & Diseño Sonoro',
+    id: 'pieza-01',
+    title: 'Ritmo & Movimiento',
+    category: 'Reel Editorial',
+    year: '2026',
+    duration: '00:17',
+    timecode: '00:00:17:00',
+    fps: '60 FPS',
+    resolution: '1080×1920',
+    client: 'Selección Personal',
+    role: 'Edición, Ritmo & Color',
     summary:
-      'Retrato íntimo de un ceramista en su estudio al atardecer. Estructura narrativa tejida a partir de texturas sonoras y primeros planos que revelan el paso del tiempo.',
+      'Montaje vertical dinámico con cortes precisos al pulso, transiciones fluidas y acabado cálido diseñado para retener la atención desde el primer segundo.',
     craftNote:
-      'Diseño de capas de sonido foley sincronizado al cuadro para amplificar la presencia táctil del barro.',
-    videoSrc: '/videos/proyecto-2.mp4',
-    posterSrc: '/images/frame-documental.jpg',
+      'Editado a 60 cuadros por segundo con curvas de velocidad suaves y balance cálido.',
+    aspect: 'vertical',
+    videoSrc: '/videos/proyecto-1.mp4',
+    posterSrc: '/images/poster-1.jpg',
   },
   {
-    id: 'ecos-en-travertino',
-    title: 'Ecos en Travertino',
-    category: 'Videoclip & Ensayo Visual',
+    id: 'pieza-03',
+    title: 'Luz & Presencia',
+    category: 'Pieza de Marca',
     year: '2026',
-    duration: '02:34',
-    timecode: '00:02:34:19',
-    fps: '25 FPS',
-    resolution: '4K DCI',
-    client: 'Clara Méndez',
-    role: 'Edición, Ritmo Musical & Etalonaje',
+    duration: '00:19',
+    timecode: '00:00:18:16',
+    fps: '30 FPS',
+    resolution: '4K Vertical',
+    client: 'Estudio Creativo',
+    role: 'Edición & Etalonaje',
     summary:
-      'Coreografía contemporánea filmada en hora dorada. El montaje alterna cadencias suaves y cortes percusivos exactos que convierten cada gesto en arquitectura.',
+      'Pieza vertical de alto impacto visual con énfasis en composición, luz natural y continuidad estética pensada para campañas digitales de alto nivel.',
     craftNote:
-      'Curvas de velocidad hechas a mano y transiciones invisibles por movimiento de cámara.',
+      'Masterizado desde archivo 4K vertical preservando detalle en pieles y altas luces.',
+    aspect: 'vertical',
     videoSrc: '/videos/proyecto-3.mp4',
-    posterSrc: '/images/frame-musical.jpg',
+    posterSrc: '/images/poster-3.jpg',
+  },
+  {
+    id: 'pieza-04',
+    title: 'Pulso & Escena',
+    category: 'Montaje Narrativo',
+    year: '2026',
+    duration: '00:41',
+    timecode: '00:00:41:07',
+    fps: '60 FPS',
+    resolution: '1080×1920',
+    client: 'Selección Editorial',
+    role: 'Edición, Ritmo & Diseño Sonoro',
+    summary:
+      'Historia vertical extendida con desarrollo narrativo progresivo, cortes al compás y continuidad de color diseñada para sostener la atención durante toda la pieza.',
+    craftNote:
+      'Montaje a 60 FPS con estructura en tres actos y acabado cromático cálido.',
+    aspect: 'vertical',
+    videoSrc: '/videos/proyecto-4.mp4',
+    posterSrc: '/images/poster-4.jpg',
   },
 ];
 

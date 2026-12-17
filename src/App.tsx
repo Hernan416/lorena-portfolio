@@ -23,7 +23,7 @@ export function App() {
             : { scale: 1, opacity: 1 }
         }
         transition={{ type: 'spring', bounce: 0, duration: 0.4 }}
-        className="min-h-screen origin-top bg-[var(--bg-canvas)]"
+        className="min-h-screen origin-top bg-dot-canvas"
       >
         <Navbar />
 
