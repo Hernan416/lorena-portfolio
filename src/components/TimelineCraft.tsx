@@ -9,6 +9,7 @@ import {
   useReducedMotion,
 } from 'motion/react';
 import { CRAFT_STAGES } from '../data/portfolio';
+import { CapCutBadge } from './CapCutBadge';
 
 export function TimelineCraft() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -21,7 +22,7 @@ export function TimelineCraft() {
   });
 
   const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 180,
+    stiffness: 200,
     damping: 30,
     mass: 0.6,
   });
@@ -41,21 +42,23 @@ export function TimelineCraft() {
     <section
       id="oficio"
       ref={containerRef}
-      className="relative bg-[var(--bg-cinema)] text-[var(--ink-on-dark)] lg:h-[240vh]"
+      className="relative bg-[var(--bg-cinema)] text-[var(--ink-on-dark)] lg:h-[200vh]"
     >
       <div className="lg:sticky lg:top-0 lg:flex lg:min-h-screen lg:items-center">
         <div className="mx-auto w-full max-w-6xl px-5 py-20 sm:px-8 lg:py-24">
           <div className="grid gap-12 lg:grid-cols-12 lg:items-center">
-            {/* Left column: Active craft narrative */}
+            {/* Left column: Concise craft narrative */}
             <div className="lg:col-span-6">
-              <h2 className="font-display text-3xl font-medium tracking-[-0.025em] text-[var(--ink-on-dark)] sm:text-5xl">
-                El oficio del corte
-              </h2>
+              <div className="flex flex-wrap items-center gap-3">
+                <h2 className="font-display text-3xl font-medium tracking-[-0.025em] text-[var(--ink-on-dark)] sm:text-5xl">
+                  Editado en
+                </h2>
+                <CapCutBadge variant="dark" />
+              </div>
 
-              {/* Direct manual stage selector pills (gives agency on click & mobile) */}
               <div
                 role="tablist"
-                aria-label="Etapas del proceso de edición"
+                aria-label="Etapas de edición"
                 className="mt-7 flex flex-wrap gap-2"
               >
                 {CRAFT_STAGES.map((stage, index) => {
@@ -79,54 +82,45 @@ export function TimelineCraft() {
                 })}
               </div>
 
-              <div className="relative mt-9 min-h-[220px]">
+              <div className="relative mt-8 min-h-[150px]">
                 <AnimatePresence mode="popLayout" initial={false}>
                   <motion.div
                     key={activeStage.id}
                     initial={
                       shouldReduceMotion
                         ? { opacity: 0 }
-                        : { opacity: 0, y: 12, filter: 'blur(3px)' }
+                        : { opacity: 0, y: 10, filter: 'blur(2px)' }
                     }
                     animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
                     exit={
                       shouldReduceMotion
                         ? { opacity: 0 }
-                        : { opacity: 0, y: -10, filter: 'blur(3px)' }
+                        : { opacity: 0, y: -8, filter: 'blur(2px)' }
                     }
-                    transition={{ duration: 0.32, ease: [0.23, 1, 0.32, 1] }}
+                    transition={{ duration: 0.24, ease: [0.23, 1, 0.32, 1] }}
                   >
-                    <p className="font-timecode text-xs tracking-wider text-[var(--accent-yellow-bright)]">
-                      {activeStage.timecodeRange}
-                    </p>
-                    <h3 className="font-display mt-3 text-2xl font-normal leading-snug tracking-[-0.02em] text-[var(--ink-on-dark)] sm:text-3xl">
+                    <h3 className="font-display text-2xl font-normal leading-snug tracking-[-0.02em] text-[var(--ink-on-dark)] sm:text-3xl">
                       {activeStage.title}
                     </h3>
-                    <p className="mt-4 max-w-xl text-base leading-relaxed text-[var(--ink-on-dark-muted)]">
+                    <p className="mt-3 max-w-lg text-base leading-relaxed text-[var(--ink-on-dark-muted)]">
                       {activeStage.description}
-                    </p>
-                    <p className="mt-5 text-sm font-medium text-[var(--ink-on-dark)]">
-                      {activeStage.detail}
                     </p>
                   </motion.div>
                 </AnimatePresence>
               </div>
             </div>
 
-            {/* Right column: Tactile NLE Timeline Visualization */}
+            {/* Right column: CapCut PRO Timeline Visualization */}
             <div className="lg:col-span-6">
               <div className="relative overflow-hidden rounded-2xl border border-[var(--border-on-dark)] bg-[var(--bg-cinema-elevated)] p-5 sm:p-6">
-                {/* Timecode ruler */}
                 <div className="font-timecode mb-5 flex items-center justify-between border-b border-[var(--border-on-dark)] pb-3 text-[11px] text-[var(--ink-on-dark-muted)]">
-                  <span>00:00:00:00</span>
-                  <span>00:00:48:00</span>
-                  <span>00:01:32:00</span>
-                  <span>00:02:15:00</span>
+                  <span>00:00</span>
+                  <span>00:15</span>
+                  <span>00:28</span>
+                  <span>00:41</span>
                 </div>
 
-                {/* Tracks container */}
                 <div className="relative space-y-3.5 py-2">
-                  {/* Animated Playhead */}
                   <motion.div
                     aria-hidden="true"
                     style={
@@ -139,7 +133,7 @@ export function TimelineCraft() {
                     <div className="absolute -top-1 -left-[5px] h-3 w-3 rounded-sm bg-[var(--accent-yellow)]" />
                   </motion.div>
 
-                  {/* Track V1 — Narrativa */}
+                  {/* Track V1 */}
                   <div className="grid grid-cols-12 items-center gap-2">
                     <span className="font-timecode col-span-2 text-[11px] text-[var(--ink-on-dark-muted)]">
                       V1
@@ -148,15 +142,13 @@ export function TimelineCraft() {
                       <button
                         type="button"
                         onClick={() => setActiveIndex(0)}
-                        className={`col-span-4 h-12 rounded-lg border px-2.5 text-left transition-[background-color,border-color,transform] duration-200 ${
+                        className={`col-span-4 h-12 rounded-lg border px-2.5 text-left transition-[background-color,border-color] duration-200 ${
                           activeIndex === 0
                             ? 'border-[var(--accent-yellow)] bg-[var(--accent-yellow)]/20 text-[var(--ink-on-dark)]'
                             : 'border-white/10 bg-white/5 text-[var(--ink-on-dark-muted)] hover:bg-white/10'
                         }`}
                       >
-                        <span className="block truncate text-[11px] font-medium">
-                          A_Cam_Ritmo_01
-                        </span>
+                        <span className="block truncate text-[11px] font-medium">Hook_01</span>
                       </button>
                       <button
                         type="button"
@@ -167,7 +159,7 @@ export function TimelineCraft() {
                             : 'border-white/10 bg-white/5 text-[var(--ink-on-dark-muted)] hover:bg-white/10'
                         }`}
                       >
-                        <span className="block truncate text-[11px] font-medium">B_Roll_Luz</span>
+                        <span className="block truncate text-[11px] font-medium">B_Roll</span>
                       </button>
                       <button
                         type="button"
@@ -178,12 +170,12 @@ export function TimelineCraft() {
                             : 'border-white/10 bg-white/5 text-[var(--ink-on-dark-muted)] hover:bg-white/10'
                         }`}
                       >
-                        <span className="block truncate text-[11px] font-medium">Cierre_35mm</span>
+                        <span className="block truncate text-[11px] font-medium">Cierre</span>
                       </button>
                     </div>
                   </div>
 
-                  {/* Track V2 — Color Grade */}
+                  {/* Track V2 */}
                   <div className="grid grid-cols-12 items-center gap-2">
                     <span className="font-timecode col-span-2 text-[11px] text-[var(--ink-on-dark-muted)]">
                       V2
@@ -200,14 +192,14 @@ export function TimelineCraft() {
                         }`}
                       >
                         <span className="block truncate text-[11px] font-medium">
-                          LUT_Warm_Espresso_Kodak2383
+                          CapCut_PRO_Ajuste_Calido
                         </span>
                       </button>
                       <div className="col-span-2" />
                     </div>
                   </div>
 
-                  {/* Track A1 — Diseño Sonoro */}
+                  {/* Track A1 */}
                   <div className="grid grid-cols-12 items-center gap-2">
                     <span className="font-timecode col-span-2 text-[11px] text-[var(--ink-on-dark-muted)]">
                       A1
@@ -223,7 +215,7 @@ export function TimelineCraft() {
                         }`}
                       >
                         <span className="block truncate text-[11px] font-medium">
-                          Atmosfera_Foley_Estudio.wav
+                          Beat_Sync.wav
                         </span>
                       </button>
                       <button
@@ -236,17 +228,16 @@ export function TimelineCraft() {
                         }`}
                       >
                         <span className="block truncate text-[11px] font-medium">
-                          Master_Mix_24bit.wav
+                          SFX_Master.wav
                         </span>
                       </button>
                     </div>
                   </div>
                 </div>
 
-                {/* Footer bar of timeline */}
                 <div className="font-timecode mt-5 flex items-center justify-between border-t border-[var(--border-on-dark)] pt-3.5 text-[11px] text-[var(--ink-on-dark-muted)]">
-                  <span>SECUENCIA · LORENA_RUIZ_MASTER</span>
-                  <span className="text-[var(--accent-yellow-bright)]">24.000 FPS</span>
+                  <span>CAPCUT PRO · 9:16 MASTER</span>
+                  <span className="text-[var(--accent-yellow-bright)]">60 FPS</span>
                 </div>
               </div>
             </div>

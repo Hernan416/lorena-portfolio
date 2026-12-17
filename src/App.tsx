@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { MotionConfig, motion, useReducedMotion } from 'motion/react';
 import { Navbar } from './components/Navbar';
+import { AmbientWaveBackdrop } from './components/AmbientWaveBackdrop';
 import { HeroReel } from './components/HeroReel';
 import { WorkShowcase } from './components/WorkShowcase';
+import { RhythmMarquee } from './components/RhythmMarquee';
 import { TimelineCraft } from './components/TimelineCraft';
-import { ColorGradingSlider } from './components/ColorGradingSlider';
 import { ContactFooter } from './components/ContactFooter';
 import { CinemaModal } from './components/CinemaModal';
 import type { VideoProject } from './data/portfolio';
@@ -22,19 +23,23 @@ export function App() {
             ? { scale: 0.982, opacity: 0.88 }
             : { scale: 1, opacity: 1 }
         }
-        transition={{ type: 'spring', bounce: 0, duration: 0.4 }}
-        className="min-h-screen origin-top bg-dot-canvas"
+        transition={{ type: 'spring', bounce: 0, duration: 0.35 }}
+        className="relative min-h-screen origin-top bg-dot-canvas"
       >
-        <Navbar />
+        <AmbientWaveBackdrop />
 
-        <main>
-          <HeroReel onOpenShowreel={setSelectedProject} />
-          <WorkShowcase onSelectProject={setSelectedProject} />
-          <TimelineCraft />
-          <ColorGradingSlider />
-        </main>
+        <div className="relative z-10">
+          <Navbar />
 
-        <ContactFooter />
+          <main>
+            <HeroReel />
+            <WorkShowcase onSelectProject={setSelectedProject} />
+            <RhythmMarquee />
+            <TimelineCraft />
+          </main>
+
+          <ContactFooter />
+        </div>
       </motion.div>
 
       <CinemaModal

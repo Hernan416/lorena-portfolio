@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import {
   motion,
   AnimatePresence,
-  useInView,
   useReducedMotion,
   type PanInfo,
 } from 'motion/react';
@@ -14,11 +13,11 @@ interface WorkShowcaseProps {
 }
 
 /**
- * Returns relative slot position for a circular accordion (3+ items):
- *  0  -> center (active)
- * -1  -> left fanned card
- *  1  -> right fanned card
- *  2  -> tucked behind center (for 4+ items)
+ * Circular slot mapping:
+ *  0 -> center (active)
+ * -1 -> left fanned card
+ *  1 -> right fanned card
+ *  2 -> tucked behind center (4th card)
  */
 function getRelativeSlot(index: number, activeIndex: number, total: number): -1 | 0 | 1 | 2 {
   const diff = (index - activeIndex + total) % total;
@@ -31,6 +30,7 @@ function getRelativeSlot(index: number, activeIndex: number, total: number): -1 
 interface AccordionCardProps {
   project: VideoProject;
   slot: -1 | 0 | 1 | 2;
+  spreadPx: number;
   isFannedOut: boolean;
   onBringToCenter: () => void;
   onOpenModal: () => void;
@@ -38,9 +38,17 @@ interface AccordionCardProps {
   onSwipePrev: () => void;
 }
 
+const SNAPPY_SPRING = {
+  type: 'spring' as const,
+  stiffness: 420,
+  damping: 34,
+  mass: 0.55,
+};
+
 function AccordionCard({
   project,
   slot,
+  spreadPx,
   isFannedOut,
   onBringToCenter,
   onOpenModal,
@@ -52,32 +60,34 @@ function AccordionCard({
   const isCenter = slot === 0;
   const isBack = slot === 2;
 
-  // Auto-play the active center card silently; pause side/back cards to save GPU & focus attention
+  // Defer play slightly after slot switch so the GPU spring glides at locked 60+ fps
   useEffect(() => {
     const v = videoRef.current;
     if (!v) return;
-    if (isCenter && isFannedOut) {
-      v.play().catch(() => {});
-    } else {
+    if (!isCenter || !isFannedOut) {
       v.pause();
+      return;
     }
+    const timer = window.setTimeout(() => {
+      v.play().catch(() => {});
+    }, 150);
+    return () => window.clearTimeout(timer);
   }, [isCenter, isFannedOut]);
 
   const handleDragEnd = (_: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
     if (!isCenter) return;
-    if (info.offset.x < -55 || info.velocity.x < -300) {
+    if (info.offset.x < -45 || info.velocity.x < -260) {
       onSwipeNext();
-    } else if (info.offset.x > 55 || info.velocity.x > 300) {
+    } else if (info.offset.x > 45 || info.velocity.x > 260) {
       onSwipePrev();
     }
   };
 
-  // Accordion target transforms: stacked behind center before reveal, fanned out on scroll-in
-  const targetX = !isFannedOut || isBack ? '0%' : slot === 0 ? '0%' : slot === -1 ? '-68%' : '68%';
-  const targetY = !isFannedOut ? 14 : isBack ? 32 : slot === 0 ? 0 : 22;
-  const targetScale = !isFannedOut ? (isCenter ? 0.96 : 0.88) : isBack ? 0.74 : isCenter ? 1 : 0.84;
+  const targetX = !isFannedOut || isBack ? 0 : slot === 0 ? 0 : slot === -1 ? -spreadPx : spreadPx;
+  const targetY = !isFannedOut ? 10 : isBack ? 26 : slot === 0 ? 0 : 18;
+  const targetScale = !isFannedOut ? (isCenter ? 0.96 : 0.88) : isBack ? 0.76 : isCenter ? 1 : 0.85;
   const targetRotate =
-    !isFannedOut || shouldReduceMotion || isBack ? 0 : slot === 0 ? 0 : slot === -1 ? -6.5 : 6.5;
+    !isFannedOut || shouldReduceMotion || isBack ? 0 : slot === 0 ? 0 : slot === -1 ? -6 : 6;
   const targetOpacity = !isFannedOut ? (isCenter ? 1 : 0) : isBack ? 0 : isCenter ? 1 : 0.92;
 
   return (
@@ -91,36 +101,25 @@ function AccordionCard({
         opacity: targetOpacity,
         zIndex: isCenter ? 30 : isBack ? 5 : 15,
       }}
-      transition={
-        shouldReduceMotion
-          ? { duration: 0.22 }
-          : {
-              type: 'spring',
-              stiffness: 220,
-              damping: 26,
-              mass: 0.85,
-            }
-      }
+      transition={shouldReduceMotion ? { duration: 0.18 } : SNAPPY_SPRING}
+      style={{ willChange: 'transform, opacity' }}
       drag={isCenter && !shouldReduceMotion ? 'x' : false}
       dragConstraints={{ left: 0, right: 0 }}
-      dragElastic={0.22}
+      dragElastic={0.18}
       onDragEnd={handleDragEnd}
       whileHover={
         !isCenter && !isBack && !shouldReduceMotion
           ? {
-              y: 12,
-              scale: 0.87,
-              transition: { type: 'spring', stiffness: 320, damping: 24 },
+              y: 10,
+              scale: 0.88,
+              transition: { type: 'spring', stiffness: 460, damping: 30 },
             }
           : undefined
       }
       onClick={() => {
         if (isBack) return;
-        if (isCenter) {
-          onOpenModal();
-        } else {
-          onBringToCenter();
-        }
+        if (isCenter) onOpenModal();
+        else onBringToCenter();
       }}
       role="button"
       tabIndex={isBack ? -1 : 0}
@@ -138,15 +137,14 @@ function AccordionCard({
           else onBringToCenter();
         }
       }}
-      className={`absolute top-0 left-1/2 -ml-[128px] w-[256px] sm:-ml-[156px] sm:w-[312px] md:-ml-[170px] md:w-[340px] aspect-[9/16] select-none overflow-hidden rounded-[26px] bg-[var(--bg-cinema)] ${
+      className={`absolute top-0 left-1/2 -ml-[128px] w-[256px] sm:-ml-[156px] sm:w-[312px] md:-ml-[168px] md:w-[336px] aspect-[9/16] select-none overflow-hidden rounded-[26px] bg-[var(--bg-cinema)] ${
         isBack
           ? 'pointer-events-none'
           : isCenter
-            ? 'cursor-pointer ring-2 ring-[var(--accent-yellow)]/75 shadow-[0_34px_80px_-20px_rgba(36,25,19,0.48)]'
-            : 'cursor-pointer ring-1 ring-white/15 shadow-[0_24px_50px_-20px_rgba(36,25,19,0.34)]'
+            ? 'cursor-pointer ring-2 ring-[var(--accent-yellow)]/80 shadow-[0_32px_72px_-20px_rgba(36,25,19,0.45)]'
+            : 'cursor-pointer ring-1 ring-white/15 shadow-[0_20px_44px_-18px_rgba(36,25,19,0.32)]'
       }`}
     >
-      {/* Video + Poster */}
       <video
         ref={videoRef}
         src={project.videoSrc}
@@ -158,46 +156,39 @@ function AccordionCard({
         className="h-full w-full object-cover"
       />
 
-      {/* Depth scrim: lighter on active center card, slightly warmer & deeper on side cards */}
+      {/* Crisp lightweight scrim (no heavy backdrop-blur inside moving layers) */}
       <div
         aria-hidden="true"
-        className={`pointer-events-none absolute inset-0 transition-opacity duration-300 ${
+        className={`pointer-events-none absolute inset-0 transition-opacity duration-200 ${
           isCenter
-            ? 'bg-gradient-to-t from-[#1d1510]/85 via-transparent to-[#1d1510]/25 opacity-100'
-            : 'bg-[#1d1510]/38 opacity-100'
+            ? 'bg-gradient-to-t from-[#1d1510]/82 via-transparent to-[#1d1510]/20'
+            : 'bg-[#1d1510]/36'
         }`}
       />
 
       {/* Top HUD */}
       <div className="pointer-events-none absolute inset-x-3.5 top-3.5 flex items-center justify-between">
-        <span className="apple-glass-dark rounded-full px-3 py-1 text-[11px] font-medium text-[var(--ink-on-dark)]">
+        <span className="rounded-full bg-[#1d1510]/78 px-3 py-1 text-[11px] font-medium text-[var(--ink-on-dark)]">
           {project.category}
         </span>
-        <span className="apple-glass-dark font-timecode rounded-full px-2.5 py-1 text-[11px] text-[var(--accent-yellow-bright)]">
+        <span className="font-timecode rounded-full bg-[#1d1510]/78 px-2.5 py-1 text-[11px] text-[var(--accent-yellow-bright)]">
           {project.duration}
         </span>
       </div>
 
-      {/* Center card bottom overlay */}
-      <div
-        className={`absolute inset-x-4 bottom-4 transition-opacity duration-250 ${
-          isCenter ? 'opacity-100' : 'opacity-80'
-        }`}
-      >
-        <h3 className="font-display text-xl font-medium tracking-[-0.02em] text-[var(--ink-on-dark)] sm:text-2xl">
+      {/* Bottom HUD */}
+      <div className="absolute inset-x-4 bottom-4">
+        <h2 className="font-display text-xl font-medium tracking-[-0.02em] text-[var(--ink-on-dark)] sm:text-2xl">
           {project.title}
-        </h3>
-        <p className="mt-0.5 text-xs text-[var(--ink-on-dark-muted)]">
-          {project.role} · <span className="font-timecode">{project.fps}</span>
-        </p>
+        </h2>
 
         {isCenter && (
-          <div className="mt-3.5 flex items-center justify-between">
+          <div className="mt-3 flex items-center justify-between">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-yellow)] px-3.5 py-1.5 text-xs font-semibold text-[var(--ink-primary)] shadow-[0_8px_20px_-6px_rgba(242,193,46,0.65)]">
               <Play className="h-3 w-3 fill-current" aria-hidden="true" />
               <span>Ver con sonido</span>
             </span>
-            <span className="apple-glass-dark flex h-8 w-8 items-center justify-center rounded-full text-[var(--ink-on-dark)]">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#1d1510]/78 text-[var(--ink-on-dark)]">
               <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
             </span>
           </div>
@@ -208,11 +199,30 @@ function AccordionCard({
 }
 
 export function WorkShowcase({ onSelectProject }: WorkShowcaseProps) {
-  const stageRef = useRef<HTMLDivElement>(null);
-  const isInView = useInView(stageRef, { once: true, margin: '-100px' });
   const shouldReduceMotion = useReducedMotion();
-
   const [activeIndex, setActiveIndex] = useState(0);
+  const [isFannedOut, setIsFannedOut] = useState(false);
+  const [spreadPx, setSpreadPx] = useState(232);
+
+  // Measure viewport width once + on resize for numeric GPU pixel offsets
+  useEffect(() => {
+    const updateSpread = () => {
+      const w = window.innerWidth;
+      if (w < 640) setSpreadPx(132);
+      else if (w < 768) setSpreadPx(198);
+      else setSpreadPx(236);
+    };
+    updateSpread();
+    window.addEventListener('resize', updateSpread);
+    return () => window.removeEventListener('resize', updateSpread);
+  }, []);
+
+  // Fan out immediately on entrance right after first paint
+  useEffect(() => {
+    const timer = window.setTimeout(() => setIsFannedOut(true), 90);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   const total = VIDEO_PROJECTS.length;
   const activeProject = VIDEO_PROJECTS[activeIndex];
 
@@ -220,21 +230,10 @@ export function WorkShowcase({ onSelectProject }: WorkShowcaseProps) {
   const handlePrev = () => setActiveIndex((prev) => (prev - 1 + total) % total);
 
   return (
-    <section id="obras" className="mx-auto max-w-6xl px-5 py-24 sm:px-8 sm:py-32">
-      {/* Section Header */}
-      <div className="flex flex-col justify-between gap-4 border-b border-[var(--border-subtle)] pb-8 md:flex-row md:items-end">
-        <h2 className="font-display text-3xl font-medium tracking-[-0.025em] text-[var(--ink-primary)] sm:text-5xl">
-          Obras seleccionadas
-        </h2>
-        <p className="max-w-md text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-base">
-          Toca cualquiera de las piezas laterales o desliza para girar el acordeón. Pulsa el
-          video central para abrirlo con sonido en pantalla completa.
-        </p>
-      </div>
-
-      {/* Interactive 3-Video Accordion Deck (1 center + 2 fanned out to sides) */}
-      <div ref={stageRef} className="relative mt-14 sm:mt-16">
-        <div className="relative mx-auto h-[475px] w-full max-w-4xl sm:h-[575px] md:h-[625px]">
+    <section id="obras" className="mx-auto max-w-6xl px-5 pt-6 pb-20 sm:px-8 sm:pt-8 sm:pb-24">
+      {/* Interactive 4-Video Accordion Deck (1 center + 2 fanned out to sides) */}
+      <div className="relative">
+        <div className="relative mx-auto h-[475px] w-full max-w-4xl sm:h-[570px] md:h-[615px]">
           {VIDEO_PROJECTS.map((project, index) => {
             const slot = getRelativeSlot(index, activeIndex, total);
             return (
@@ -242,7 +241,8 @@ export function WorkShowcase({ onSelectProject }: WorkShowcaseProps) {
                 key={project.id}
                 project={project}
                 slot={slot}
-                isFannedOut={isInView}
+                spreadPx={spreadPx}
+                isFannedOut={isFannedOut}
                 onBringToCenter={() => setActiveIndex(index)}
                 onOpenModal={() => onSelectProject(project)}
                 onSwipeNext={handleNext}
@@ -252,8 +252,8 @@ export function WorkShowcase({ onSelectProject }: WorkShowcaseProps) {
           })}
         </div>
 
-        {/* Navigation Controls & Active Piece Editorial Caption */}
-        <div className="mx-auto mt-6 max-w-2xl text-center">
+        {/* Compact Navigation Controls */}
+        <div className="mx-auto mt-6 flex flex-col items-center">
           <div className="flex items-center justify-center gap-4">
             <button
               type="button"
@@ -275,7 +275,7 @@ export function WorkShowcase({ onSelectProject }: WorkShowcaseProps) {
                     aria-selected={isSelected}
                     aria-label={`Mostrar ${project.title}`}
                     onClick={() => setActiveIndex(index)}
-                    className={`pressable h-2.5 rounded-full transition-[width,background-color] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+                    className={`pressable h-2.5 rounded-full transition-[width,background-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
                       isSelected
                         ? 'w-8 bg-[var(--ink-primary)]'
                         : 'w-2.5 bg-[var(--ink-primary)]/20 hover:bg-[var(--ink-primary)]/40'
@@ -295,30 +295,18 @@ export function WorkShowcase({ onSelectProject }: WorkShowcaseProps) {
             </button>
           </div>
 
-          <div className="relative mt-6 min-h-[104px]">
+          <div className="mt-4 h-6 text-center">
             <AnimatePresence mode="popLayout" initial={false}>
-              <motion.div
+              <motion.p
                 key={activeProject.id}
-                initial={
-                  shouldReduceMotion
-                    ? { opacity: 0 }
-                    : { opacity: 0, y: 8, filter: 'blur(2px)' }
-                }
-                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                exit={
-                  shouldReduceMotion
-                    ? { opacity: 0 }
-                    : { opacity: 0, y: -6, filter: 'blur(2px)' }
-                }
-                transition={{ duration: 0.24, ease: [0.23, 1, 0.32, 1] }}
+                initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
+                className="font-timecode text-xs text-[var(--ink-secondary)]"
               >
-                <p className="text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-base">
-                  {activeProject.summary}
-                </p>
-                <p className="font-timecode mt-2.5 text-xs text-[var(--ink-muted)]">
-                  {activeProject.client} · {activeProject.resolution} · {activeProject.fps}
-                </p>
-              </motion.div>
+                {activeProject.role} · {activeProject.resolution} · {activeProject.fps}
+              </motion.p>
             </AnimatePresence>
           </div>
         </div>

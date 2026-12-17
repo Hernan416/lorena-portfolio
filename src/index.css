@@ -82,11 +82,67 @@
   }
 }
 
-/* Subtle warm golden-yellow pinpoint texture for light editorial canvas */
+/* Subtle slightly-darker warm golden-yellow pinpoint texture for light editorial canvas */
 .bg-dot-canvas {
   background-color: var(--bg-canvas);
-  background-image: radial-gradient(rgba(226, 173, 24, 0.28) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(194, 136, 12, 0.34) 1.1px, transparent 1.1px);
   background-size: 22px 22px;
+}
+
+/* GPU-composited ambient wave drift (transform-only) */
+@keyframes waveDriftSlow {
+  0% {
+    transform: translate3d(-3%, 0px, 0) scaleY(1);
+  }
+  50% {
+    transform: translate3d(3%, 14px, 0) scaleY(1.05);
+  }
+  100% {
+    transform: translate3d(-3%, 0px, 0) scaleY(1);
+  }
+}
+
+@keyframes waveDriftReverse {
+  0% {
+    transform: translate3d(3%, 8px, 0) scaleY(1.04);
+  }
+  50% {
+    transform: translate3d(-3%, -10px, 0) scaleY(0.96);
+  }
+  100% {
+    transform: translate3d(3%, 8px, 0) scaleY(1.04);
+  }
+}
+
+.wave-drift-slow {
+  animation: waveDriftSlow 16s ease-in-out infinite;
+  will-change: transform;
+}
+
+.wave-drift-reverse {
+  animation: waveDriftReverse 20s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Constant linear marquee ribbon (sanctioned by emil-design-eng §3) */
+@keyframes marqueeScroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.marquee-track {
+  animation: marqueeScroll 32s linear infinite;
+  will-change: transform;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .marquee-track:hover {
+    animation-play-state: paused;
+  }
 }
 
 /* Display typography with optical sizing & size-specific tracking */
@@ -179,5 +235,11 @@
   }
   .pressable:active {
     transform: none;
+  }
+  .wave-drift-slow,
+  .wave-drift-reverse,
+  .marquee-track {
+    animation: none !important;
+    transform: none !important;
   }
 }

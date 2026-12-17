@@ -254,12 +254,11 @@ export function CinemaModal({ project, onClose }: CinemaModalProps) {
                 </div>
               )}
 
-              <div className="flex flex-col justify-between gap-3 border-t border-[var(--border-on-dark)] pt-4 text-sm sm:flex-row sm:items-center">
-                <p className="max-w-2xl text-[var(--ink-on-dark-muted)]">{project.craftNote}</p>
-                <div className="shrink-0 text-xs text-[var(--ink-on-dark-muted)] sm:text-right">
-                  <span className="font-medium text-[var(--ink-on-dark)]">{project.client}</span> ·{' '}
-                  {project.role}
-                </div>
+              <div className="flex items-center justify-between gap-3 border-t border-[var(--border-on-dark)] pt-3.5 text-xs text-[var(--ink-on-dark-muted)]">
+                <span className="font-medium text-[var(--ink-on-dark)]">{project.role}</span>
+                <span className="font-timecode">
+                  {project.resolution} · {project.fps}
+                </span>
               </div>
             </div>
           </motion.div>
