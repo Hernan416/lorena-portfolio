@@ -106,7 +106,7 @@ export function CinemaModal({ project, onClose }: CinemaModalProps) {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.24, ease: [0.23, 1, 0.32, 1] }}
           onClick={onClose}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#140e0b]/82 p-4 backdrop-blur-md sm:p-8"
+          className="fixed inset-0 z-50 flex h-[100dvh] items-center justify-center overscroll-contain bg-[#140e0b]/86 p-3 sm:p-6"
         >
           <motion.div
             initial={
@@ -155,7 +155,7 @@ export function CinemaModal({ project, onClose }: CinemaModalProps) {
             <div
               className={`relative w-full bg-black ${
                 project.aspect === 'vertical'
-                  ? 'mx-auto flex h-[62vh] max-h-[680px] items-center justify-center'
+                  ? 'mx-auto flex h-[60dvh] max-h-[660px] items-center justify-center'
                   : 'aspect-video'
               }`}
             >
@@ -203,7 +203,10 @@ export function CinemaModal({ project, onClose }: CinemaModalProps) {
             </div>
 
             {/* Cinema controls & editorial notes */}
-            <div className="px-5 py-4 sm:px-6">
+            <div
+              className="px-4 py-3.5 sm:px-6 sm:py-4"
+              style={{ paddingBottom: 'calc(1rem + env(safe-area-inset-bottom, 0px))' }}
+            >
               {!videoMissing && (
                 <div className="mb-4 flex items-center gap-3">
                   <button

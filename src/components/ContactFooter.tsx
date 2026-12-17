@@ -6,7 +6,7 @@ import { CapCutBadge } from './CapCutBadge';
 
 export function ContactFooter() {
   const footerRef = useRef<HTMLElement>(null);
-  const isInView = useInView(footerRef, { once: true, margin: '-80px' });
+  const isInView = useInView(footerRef, { once: true, margin: '-60px' });
   const [copied, setCopied] = useState(false);
   const shouldReduceMotion = useReducedMotion();
 
@@ -26,25 +26,28 @@ export function ContactFooter() {
       ref={footerRef}
       className="border-t border-[var(--border-on-dark)] bg-[var(--bg-cinema)] text-[var(--ink-on-dark)]"
     >
-      <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8 sm:py-24">
+      <div
+        className="mx-auto max-w-6xl px-5 pt-16 sm:px-8 sm:pt-24"
+        style={{ paddingBottom: 'calc(3rem + env(safe-area-inset-bottom, 0px))' }}
+      >
         <motion.div
           initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 16 }}
           animate={isInView ? { opacity: 1, y: 0 } : undefined}
           transition={{ duration: 0.55, ease: [0.23, 1, 0.32, 1] }}
-          className="flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-end"
+          className="flex flex-col items-center justify-between gap-8 text-center lg:flex-row lg:items-end lg:text-left"
         >
-          <div>
-            <h2 className="font-display text-[clamp(2.25rem,5.5vw,4.25rem)] font-medium leading-[1.03] tracking-[-0.03em] text-[var(--ink-on-dark)] text-balance">
+          <div className="flex flex-col items-center lg:items-start">
+            <h2 className="font-display text-[clamp(2.25rem,8vw,4.25rem)] font-medium leading-[1.03] tracking-[-0.03em] text-[var(--ink-on-dark)] text-balance">
               ¿Editamos tu próximo{' '}
               <span className="italic font-normal text-[var(--accent-yellow)]">video</span>?
             </h2>
 
-            <div className="mt-8 flex flex-wrap items-center gap-3.5">
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5 lg:justify-start">
               <a
                 href={PORTFOLIO_PROFILE.whatsappUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="pressable inline-flex items-center gap-2.5 rounded-full bg-[var(--accent-yellow)] px-6 py-3.5 text-sm font-semibold text-[var(--ink-primary)] hover:bg-[var(--accent-yellow-bright)]"
+                className="pressable inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-full bg-[var(--accent-yellow)] px-6 py-3.5 text-sm font-semibold text-[var(--ink-primary)] hover:bg-[var(--accent-yellow-bright)]"
               >
                 <MessageCircle className="h-4 w-4" aria-hidden="true" />
                 <span>WhatsApp · {PORTFOLIO_PROFILE.whatsappDisplay}</span>
@@ -53,7 +56,7 @@ export function ContactFooter() {
               <button
                 type="button"
                 onClick={handleCopyNumber}
-                className="pressable inline-flex min-w-[172px] items-center justify-center gap-2 rounded-full border border-[var(--border-on-dark)] bg-white/5 px-5 py-3.5 text-sm font-medium text-[var(--ink-on-dark)] hover:bg-white/10"
+                className="pressable inline-flex min-h-[48px] min-w-[172px] items-center justify-center gap-2 rounded-full border border-[var(--border-on-dark)] bg-white/5 px-5 py-3.5 text-sm font-medium text-[var(--ink-on-dark)] hover:bg-white/10"
               >
                 <AnimatePresence mode="wait" initial={false}>
                   {copied ? (
@@ -105,7 +108,7 @@ export function ContactFooter() {
           <CapCutBadge variant="dark" size="sm" />
         </motion.div>
 
-        <div className="mt-14 flex flex-col items-start justify-between gap-4 border-t border-[var(--border-on-dark)] pt-7 text-xs text-[var(--ink-on-dark-muted)] sm:flex-row sm:items-center">
+        <div className="mt-14 flex flex-col items-center justify-between gap-3 border-t border-[var(--border-on-dark)] pt-7 text-center text-xs text-[var(--ink-on-dark-muted)] sm:flex-row sm:text-left">
           <p>
             © {new Date().getFullYear()} {PORTFOLIO_PROFILE.name} — {PORTFOLIO_PROFILE.role}
           </p>

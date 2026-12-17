@@ -9,38 +9,38 @@ export function HeroReel() {
   return (
     <section
       id="inicio"
-      className="relative mx-auto max-w-5xl px-5 pt-28 pb-4 sm:px-8 sm:pt-36 sm:pb-6"
+      className="relative mx-auto max-w-5xl px-4 pt-[calc(1.75rem+env(safe-area-inset-top,0px))] pb-2 sm:px-8 md:pt-32 md:pb-5"
     >
       <div className="mx-auto max-w-3xl text-center">
         <motion.h1
-          initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 16 }}
+          initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, ease: [0.23, 1, 0.32, 1] }}
-          className="font-display text-[clamp(2.6rem,6.8vw,5.25rem)] font-medium leading-[1.02] tracking-[-0.03em] text-[var(--ink-primary)] text-balance"
+          transition={{ duration: 0.45, ease: [0.23, 1, 0.32, 1] }}
+          className="font-display text-[clamp(2.15rem,8vw,4.75rem)] font-medium leading-[1.03] tracking-[-0.03em] text-[var(--ink-primary)] text-balance"
         >
           Lorena Ruiz — edición con{' '}
           <span className="italic font-normal text-[var(--accent-ochre)]">ritmo</span>.
         </motion.h1>
 
         <motion.div
-          initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
+          initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{
-            duration: 0.45,
-            delay: shouldReduceMotion ? 0 : 0.08,
+            duration: 0.4,
+            delay: shouldReduceMotion ? 0 : 0.06,
             ease: [0.23, 1, 0.32, 1],
           }}
-          className="mt-6 flex flex-wrap items-center justify-center gap-3"
+          className="mt-4 flex flex-wrap items-center justify-center gap-2.5 sm:mt-5 sm:gap-3"
         >
-          <CapCutBadge variant="light" />
+          <CapCutBadge variant="light" size="sm" />
 
           <a
             href={PORTFOLIO_PROFILE.whatsappUrl}
             target="_blank"
             rel="noreferrer"
-            className="pressable inline-flex items-center gap-2 rounded-full bg-[var(--ink-primary)] px-5 py-2 text-xs font-semibold text-[var(--ink-on-dark)] shadow-[0_12px_26px_-12px_rgba(36,25,19,0.5)] hover:bg-[#35251c] sm:text-sm"
+            className="pressable inline-flex min-h-[38px] items-center gap-2 rounded-full bg-[var(--ink-primary)] px-4 py-1.5 text-xs font-semibold text-[var(--ink-on-dark)] shadow-[0_10px_22px_-12px_rgba(36,25,19,0.5)] sm:px-5 sm:py-2 sm:text-sm"
           >
-            <MessageCircle className="h-4 w-4 text-[var(--accent-yellow)]" aria-hidden="true" />
+            <MessageCircle className="h-3.5 w-3.5 text-[var(--accent-yellow)] sm:h-4 sm:w-4" aria-hidden="true" />
             <span>Cotizar por WhatsApp</span>
           </a>
         </motion.div>

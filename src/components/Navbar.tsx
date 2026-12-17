@@ -22,25 +22,28 @@ export function Navbar() {
   });
 
   return (
-    <header className="fixed inset-x-0 top-0 z-40 flex justify-center px-4 pt-4 sm:px-6 pointer-events-none">
+    <header
+      className="pointer-events-none fixed inset-x-0 top-0 z-40 hidden justify-center px-3.5 md:flex sm:px-6"
+      style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top, 0px))' }}
+    >
       <motion.nav
         aria-label="Navegación principal"
-        initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -12, scale: 0.98 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
+        initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -12, scale: 0.97 }}
+        animate={{
+          opacity: 1,
+          y: 0,
+          scale: condensed && !shouldReduceMotion ? 0.965 : 1,
+        }}
         transition={
           shouldReduceMotion
-            ? { duration: 0.2 }
-            : { type: 'spring', bounce: 0, duration: 0.5 }
+            ? { duration: 0.18 }
+            : { type: 'spring', bounce: 0, duration: 0.45 }
         }
-        className={`pointer-events-auto apple-glass flex items-center justify-between gap-4 rounded-full transition-[padding,max-width] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] ${
-          condensed
-            ? 'w-full max-w-xl px-4 py-2 sm:px-5'
-            : 'w-full max-w-4xl px-5 py-2.5 sm:px-6'
-        }`}
+        className="pointer-events-auto apple-glass flex w-full max-w-4xl items-center justify-between gap-3 rounded-full px-4 py-2 sm:px-5 sm:py-2.5"
       >
         <a
           href="#inicio"
-          className="pressable flex items-center gap-2.5 rounded-full py-1 pr-2 text-sm font-semibold tracking-tight text-[var(--ink-primary)]"
+          className="pressable flex min-h-[36px] items-center gap-2 rounded-full pr-2 text-sm font-semibold tracking-tight text-[var(--ink-primary)]"
         >
           <span
             aria-hidden="true"
@@ -68,7 +71,7 @@ export function Navbar() {
           href={PORTFOLIO_PROFILE.whatsappUrl}
           target="_blank"
           rel="noreferrer"
-          className="pressable inline-flex items-center gap-1.5 rounded-full bg-[var(--ink-primary)] px-4 py-1.5 text-sm font-medium text-[var(--ink-on-dark)] hover:bg-[#36261d]"
+          className="pressable inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-[var(--ink-primary)] px-4 py-1.5 text-xs font-semibold text-[var(--ink-on-dark)] sm:text-sm"
         >
           <MessageCircle className="h-3.5 w-3.5 text-[var(--accent-yellow)]" aria-hidden="true" />
           <span>WhatsApp</span>

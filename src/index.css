@@ -29,10 +29,10 @@
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  /* Emil Kowalski / Apple Motion Tokens */
+  /* Apple / Emil Kowalski Motion Tokens */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
-  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-spring-like: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {
@@ -44,6 +44,10 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+    /* Mobile-native baseline */
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    overscroll-behavior-x: none;
   }
 
   body {
@@ -51,7 +55,27 @@
     background-color: var(--bg-canvas);
     color: var(--ink-primary);
     overflow-x: clip;
-    line-height: 1.6;
+    line-height: 1.55;
+    overscroll-behavior-x: none;
+  }
+
+  button,
+  a,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+
+  button,
+  [role="button"] {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  input,
+  textarea,
+  select {
+    font-size: 16px;
   }
 
   ::selection {
@@ -64,38 +88,22 @@
     outline-offset: 3px;
     border-radius: 6px;
   }
-
-  /* Custom warm scrollbar */
-  ::-webkit-scrollbar {
-    width: 10px;
-  }
-  ::-webkit-scrollbar-track {
-    background: var(--bg-canvas);
-  }
-  ::-webkit-scrollbar-thumb {
-    background: rgba(95, 73, 59, 0.28);
-    border: 2px solid var(--bg-canvas);
-    border-radius: 999px;
-  }
-  ::-webkit-scrollbar-thumb:hover {
-    background: rgba(95, 73, 59, 0.48);
-  }
 }
 
-/* Subtle slightly-darker warm golden-yellow pinpoint texture for light editorial canvas */
+/* Subtle warm golden-yellow pinpoint texture for light editorial canvas */
 .bg-dot-canvas {
   background-color: var(--bg-canvas);
   background-image: radial-gradient(rgba(194, 136, 12, 0.34) 1.1px, transparent 1.1px);
   background-size: 22px 22px;
 }
 
-/* GPU-composited ambient wave drift (transform-only) */
+/* Pure GPU-composited ambient wave drift (transform-only, zero main-thread JS) */
 @keyframes waveDriftSlow {
   0% {
     transform: translate3d(-3%, 0px, 0) scaleY(1);
   }
   50% {
-    transform: translate3d(3%, 14px, 0) scaleY(1.05);
+    transform: translate3d(3%, 12px, 0) scaleY(1.04);
   }
   100% {
     transform: translate3d(-3%, 0px, 0) scaleY(1);
@@ -104,27 +112,25 @@
 
 @keyframes waveDriftReverse {
   0% {
-    transform: translate3d(3%, 8px, 0) scaleY(1.04);
+    transform: translate3d(3%, 6px, 0) scaleY(1.03);
   }
   50% {
-    transform: translate3d(-3%, -10px, 0) scaleY(0.96);
+    transform: translate3d(-3%, -8px, 0) scaleY(0.97);
   }
   100% {
-    transform: translate3d(3%, 8px, 0) scaleY(1.04);
+    transform: translate3d(3%, 6px, 0) scaleY(1.03);
   }
 }
 
 .wave-drift-slow {
-  animation: waveDriftSlow 16s ease-in-out infinite;
-  will-change: transform;
+  animation: waveDriftSlow 18s ease-in-out infinite;
 }
 
 .wave-drift-reverse {
-  animation: waveDriftReverse 20s ease-in-out infinite;
-  will-change: transform;
+  animation: waveDriftReverse 22s ease-in-out infinite;
 }
 
-/* Constant linear marquee ribbon (sanctioned by emil-design-eng §3) */
+/* Constant linear marquee ribbon (pure GPU translate3d) */
 @keyframes marqueeScroll {
   from {
     transform: translate3d(0, 0, 0);
@@ -135,8 +141,7 @@
 }
 
 .marquee-track {
-  animation: marqueeScroll 32s linear infinite;
-  will-change: transform;
+  animation: marqueeScroll 28s linear infinite;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -145,7 +150,7 @@
   }
 }
 
-/* Display typography with optical sizing & size-specific tracking */
+/* Display typography with optical sizing */
 .font-display {
   font-family: var(--font-display);
   font-optical-sizing: auto;
@@ -157,80 +162,63 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Apple Translucent Glass Material */
+/* Apple Translucent Glass Material (only on small floating chrome) */
 .apple-glass {
-  background: rgba(250, 248, 244, 0.72);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  background: rgba(250, 248, 244, 0.82);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
   border: 1px solid rgba(36, 25, 19, 0.08);
   box-shadow:
     0 1px 0 rgba(255, 255, 255, 0.75) inset,
-    0 10px 30px -12px rgba(36, 25, 19, 0.12);
+    0 8px 24px -12px rgba(36, 25, 19, 0.14);
 }
 
-.apple-glass-dark {
-  background: rgba(29, 21, 16, 0.72);
-  backdrop-filter: blur(20px) saturate(160%);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
-  border: 1px solid rgba(250, 248, 244, 0.12);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset;
-}
-
-/* Instant tactile button feedback (Apple Design §1 + Emil Design Eng) */
+/* Instant tactile button feedback on pointer-down (:active) */
 .pressable {
   transition:
-    transform 140ms var(--ease-out),
-    background-color 180ms ease,
-    border-color 180ms ease,
-    color 180ms ease,
-    box-shadow 180ms var(--ease-out);
-  touch-action: manipulation;
+    transform 120ms var(--ease-out),
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
 }
 
 .pressable:active {
-  transform: scale(0.97);
+  transform: scale(0.96);
 }
 
-/* Gate hover effects behind pointer-fine devices */
-@media (hover: hover) and (pointer: fine) {
-  .video-card-media {
-    transition: transform 520ms var(--ease-out);
-  }
-  .video-card:hover .video-card-media {
-    transform: scale(1.035);
-  }
-  .video-card:hover .video-card-play {
-    transform: scale(1.06);
-  }
-}
-
-.video-card-play {
+/* Pure GPU-composited accordion card transition (interruptible, off main thread) */
+.accordion-card {
   transition:
-    transform 220ms var(--ease-out),
-    background-color 180ms ease;
+    transform 340ms var(--ease-spring-like),
+    opacity 260ms ease;
 }
 
-/* Reduced transparency accessibility (Apple Design §14) */
+.accordion-card-dragging {
+  transition: none !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .accordion-side-hover:hover {
+    filter: brightness(1.06);
+  }
+}
+
+/* Reduced transparency accessibility */
 @media (prefers-reduced-transparency: reduce) {
   .apple-glass {
     background: var(--bg-canvas);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
   }
-  .apple-glass-dark {
-    background: var(--bg-cinema);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
 }
 
-/* Reduced motion accessibility (Apple Design §14 + Choreograph) */
+/* Reduced motion accessibility */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .video-card-media,
-  .pressable {
+  .pressable,
+  .accordion-card {
     transition: opacity 180ms ease, background-color 180ms ease !important;
   }
   .pressable:active {

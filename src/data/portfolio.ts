@@ -65,7 +65,7 @@ export const VIDEO_PROJECTS: VideoProject[] = [
     category: 'Montaje Narrativo',
     duration: '00:41',
     fps: '60 FPS',
-    resolution: '1080×1920',
+    resolution: '4K Vertical',
     role: 'Edición & Sonido',
     aspect: 'vertical',
     videoSrc: '/videos/proyecto-4.mp4',

@@ -29,3 +29,5 @@ Thumbs.db
 raw/
 exports/
 public/videos/copy_*.mov
+public/videos/IMG_*.mov
+public/videos/IMG_*.MOV
