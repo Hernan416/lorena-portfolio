@@ -32,6 +32,7 @@ interface AccordionCardProps {
   project: VideoProject;
   slot: -1 | 0 | 1 | 2;
   spreadPx: number;
+  panOffsetX: number;
   isFannedOut: boolean;
   isMuted: boolean;
   isModalOpen: boolean;
@@ -39,8 +40,6 @@ interface AccordionCardProps {
   onAutoMuteFallback: () => void;
   onBringToCenter: () => void;
   onOpenModal: () => void;
-  onSwipeNext: () => void;
-  onSwipePrev: () => void;
 }
 
 const APPLE_ACCORDION_SPRING = {
@@ -54,6 +53,7 @@ function AccordionCard({
   project,
   slot,
   spreadPx,
+  panOffsetX,
   isFannedOut,
   isMuted,
   isModalOpen,
@@ -61,13 +61,19 @@ function AccordionCard({
   onAutoMuteFallback,
   onBringToCenter,
   onOpenModal,
-  onSwipeNext,
-  onSwipePrev,
 }: AccordionCardProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const shouldReduceMotion = useReducedMotion();
   const isCenter = slot === 0;
   const isBack = slot === 2;
+  const [videoReady, setVideoReady] = useState(false);
+
+  // Reset video visibility when leaving center so poster is always crisp
+  useEffect(() => {
+    if (!isCenter) {
+      setVideoReady(false);
+    }
+  }, [isCenter]);
 
   // Single active video decoder: plays with sound by default, pauses when lightbox opens
   useEffect(() => {
@@ -94,20 +100,18 @@ function AccordionCard({
     };
   }, [isCenter, isFannedOut, isModalOpen, isMuted, onAutoMuteFallback]);
 
-  const handleDragEnd = (_: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
-    if (!isCenter) return;
-    if (info.offset.x < -42 || info.velocity.x < -260) {
-      onSwipeNext();
-    } else if (info.offset.x > 42 || info.velocity.x > 260) {
-      onSwipePrev();
-    }
-  };
-
-  const targetX = !isFannedOut || isBack ? 0 : slot === 0 ? 0 : slot === -1 ? -spreadPx : spreadPx;
+  const baseX = !isFannedOut || isBack ? 0 : slot === 0 ? 0 : slot === -1 ? -spreadPx : spreadPx;
+  const targetX = isCenter ? baseX + panOffsetX : baseX + panOffsetX * 0.22;
   const targetY = !isFannedOut ? 12 : isBack ? 24 : slot === 0 ? 0 : 18;
   const targetScale = !isFannedOut ? (isCenter ? 0.95 : 0.86) : isBack ? 0.76 : isCenter ? 1 : 0.85;
   const targetRotate =
-    !isFannedOut || shouldReduceMotion || isBack ? 0 : slot === 0 ? 0 : slot === -1 ? -6 : 6;
+    !isFannedOut || shouldReduceMotion || isBack
+      ? 0
+      : slot === 0
+        ? panOffsetX * 0.025
+        : slot === -1
+          ? -6
+          : 6;
   const targetOpacity = !isFannedOut ? (isCenter ? 1 : 0) : isBack ? 0 : isCenter ? 1 : 0.92;
 
   return (
@@ -121,12 +125,13 @@ function AccordionCard({
         opacity: targetOpacity,
         zIndex: isCenter ? 30 : isBack ? 5 : 15,
       }}
-      transition={shouldReduceMotion ? { duration: 0.18 } : APPLE_ACCORDION_SPRING}
-      drag={isCenter && !shouldReduceMotion ? 'x' : false}
-      dragDirectionLock
-      dragConstraints={{ left: 0, right: 0 }}
-      dragElastic={0.18}
-      onDragEnd={handleDragEnd}
+      transition={
+        panOffsetX !== 0
+          ? { duration: 0 }
+          : shouldReduceMotion
+            ? { duration: 0.18 }
+            : APPLE_ACCORDION_SPRING
+      }
       whileHover={
         !isCenter && !isBack && !shouldReduceMotion
           ? {
@@ -165,8 +170,18 @@ function AccordionCard({
             : 'cursor-pointer ring-1 ring-white/15 shadow-[0_18px_38px_-18px_rgba(36,25,19,0.3)]'
       }`}
     >
-      {/* Single active video on center card; crisp lightweight poster on side/back cards for mobile fluency */}
-      {isCenter ? (
+      {/* Always keep crisp poster underneath so rapid swipes NEVER flash a brown empty box */}
+      <img
+        src={project.posterSrc}
+        alt={project.title}
+        decoding="async"
+        loading="eager"
+        draggable={false}
+        className="h-full w-full object-cover"
+      />
+
+      {/* Active video fades in smoothly once decoded */}
+      {isCenter && (
         <video
           ref={videoRef}
           src={project.videoSrc}
@@ -175,16 +190,11 @@ function AccordionCard({
           loop
           playsInline
           preload="auto"
-          className="h-full w-full object-cover"
-        />
-      ) : (
-        <img
-          src={project.posterSrc}
-          alt={project.title}
-          decoding="async"
-          loading="eager"
-          draggable={false}
-          className="h-full w-full object-cover"
+          onLoadedData={() => setVideoReady(true)}
+          onPlaying={() => setVideoReady(true)}
+          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-200 ${
+            videoReady ? 'opacity-100' : 'opacity-0'
+          }`}
         />
       )}
 
@@ -249,6 +259,8 @@ export function WorkShowcase({ onSelectProject, isModalOpen = false }: WorkShowc
   const [spreadPx, setSpreadPx] = useState(140);
   const [isMuted, setIsMuted] = useState(false);
   const [needsGestureUnlock, setNeedsGestureUnlock] = useState(false);
+  const [panOffsetX, setPanOffsetX] = useState(0);
+  const didPanRef = useRef(false);
 
   // If browser blocked unmuted autoplay on initial load, unmute automatically on first tap/click anywhere
   useEffect(() => {
@@ -295,10 +307,43 @@ export function WorkShowcase({ onSelectProject, isModalOpen = false }: WorkShowc
   const handleNext = () => setActiveIndex((prev) => (prev + 1) % total);
   const handlePrev = () => setActiveIndex((prev) => (prev - 1 + total) % total);
 
+  // Unified pan gesture on deck container: never fights card `animate.x` or gets stuck on rapid swipes
+  const handlePanStart = () => {
+    didPanRef.current = false;
+  };
+
+  const handlePan = (_: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+    if (shouldReduceMotion) return;
+    if (Math.abs(info.offset.x) > 8) {
+      didPanRef.current = true;
+    }
+    const clamped = Math.max(-120, Math.min(120, info.offset.x * 0.65));
+    setPanOffsetX(clamped);
+  };
+
+  const handlePanEnd = (_: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+    setPanOffsetX(0);
+    if (info.offset.x < -38 || info.velocity.x < -240) {
+      didPanRef.current = true;
+      handleNext();
+    } else if (info.offset.x > 38 || info.velocity.x > 240) {
+      didPanRef.current = true;
+      handlePrev();
+    }
+    window.setTimeout(() => {
+      didPanRef.current = false;
+    }, 60);
+  };
+
   return (
     <section id="obras" className="mx-auto max-w-6xl px-4 pt-4 pb-14 sm:px-8 sm:pt-6 sm:pb-20">
       <div className="relative touch-pan-y">
-        <div className="relative mx-auto h-[min(126vw,520px)] w-full max-w-4xl sm:h-[570px] md:h-[615px]">
+        <motion.div
+          onPanStart={handlePanStart}
+          onPan={handlePan}
+          onPanEnd={handlePanEnd}
+          className="relative mx-auto h-[min(126vw,520px)] w-full max-w-4xl touch-pan-y sm:h-[570px] md:h-[615px]"
+        >
           {VIDEO_PROJECTS.map((project, index) => {
             const slot = getRelativeSlot(index, activeIndex, total);
             return (
@@ -307,6 +352,7 @@ export function WorkShowcase({ onSelectProject, isModalOpen = false }: WorkShowc
                 project={project}
                 slot={slot}
                 spreadPx={spreadPx}
+                panOffsetX={panOffsetX}
                 isFannedOut={isFannedOut}
                 isMuted={isMuted}
                 isModalOpen={isModalOpen}
@@ -315,14 +361,16 @@ export function WorkShowcase({ onSelectProject, isModalOpen = false }: WorkShowc
                   setIsMuted((m) => !m);
                 }}
                 onAutoMuteFallback={handleAutoMuteFallback}
-                onBringToCenter={() => setActiveIndex(index)}
-                onOpenModal={() => onSelectProject(project)}
-                onSwipeNext={handleNext}
-                onSwipePrev={handlePrev}
+                onBringToCenter={() => {
+                  if (!didPanRef.current) setActiveIndex(index);
+                }}
+                onOpenModal={() => {
+                  if (!didPanRef.current) onSelectProject(project);
+                }}
               />
             );
           })}
-        </div>
+        </motion.div>
 
         {/* 44px Apple HIG Touch Controls + animated caption */}
         <div className="mx-auto mt-5 flex flex-col items-center sm:mt-6">
