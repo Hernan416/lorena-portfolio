@@ -1,0 +1,176 @@
+@import "tailwindcss";
+
+:root {
+  /* Palette: White, Warm Yellow & Espresso Brown */
+  --bg-canvas: #faf8f4;
+  --bg-surface: #ffffff;
+  --bg-warm: #f3ece0;
+  --bg-warm-deep: #e8dcc8;
+  --bg-cinema: #1d1510;
+  --bg-cinema-elevated: #2a1e17;
+
+  --ink-primary: #241913;
+  --ink-secondary: #5f493b;
+  --ink-muted: #8a7261;
+  --ink-on-dark: #faf8f4;
+  --ink-on-dark-muted: #cbbba8;
+
+  --accent-yellow: #f2c12e;
+  --accent-yellow-bright: #f7cf4c;
+  --accent-yellow-soft: #fdf3d0;
+  --accent-ochre: #966706;
+
+  --border-subtle: rgba(36, 25, 19, 0.1);
+  --border-strong: rgba(36, 25, 19, 0.18);
+  --border-on-dark: rgba(250, 248, 244, 0.12);
+
+  /* Typography */
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Emil Kowalski / Apple Motion Tokens */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    overflow-x: clip;
+    line-height: 1.6;
+  }
+
+  ::selection {
+    background-color: var(--accent-yellow);
+    color: var(--ink-primary);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-ochre);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  /* Custom warm scrollbar */
+  ::-webkit-scrollbar {
+    width: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--bg-canvas);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(95, 73, 59, 0.28);
+    border: 2px solid var(--bg-canvas);
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(95, 73, 59, 0.48);
+  }
+}
+
+/* Display typography with optical sizing & size-specific tracking */
+.font-display {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-variation-settings: "SOFT" 40, "WONK" 0;
+}
+
+.font-timecode {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Apple Translucent Glass Material */
+.apple-glass {
+  background: rgba(250, 248, 244, 0.72);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(36, 25, 19, 0.08);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.75) inset,
+    0 10px 30px -12px rgba(36, 25, 19, 0.12);
+}
+
+.apple-glass-dark {
+  background: rgba(29, 21, 16, 0.72);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid rgba(250, 248, 244, 0.12);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset;
+}
+
+/* Instant tactile button feedback (Apple Design §1 + Emil Design Eng) */
+.pressable {
+  transition:
+    transform 140ms var(--ease-out),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    box-shadow 180ms var(--ease-out);
+  touch-action: manipulation;
+}
+
+.pressable:active {
+  transform: scale(0.97);
+}
+
+/* Gate hover effects behind pointer-fine devices */
+@media (hover: hover) and (pointer: fine) {
+  .video-card-media {
+    transition: transform 520ms var(--ease-out);
+  }
+  .video-card:hover .video-card-media {
+    transform: scale(1.035);
+  }
+  .video-card:hover .video-card-play {
+    transform: scale(1.06);
+  }
+}
+
+.video-card-play {
+  transition:
+    transform 220ms var(--ease-out),
+    background-color 180ms ease;
+}
+
+/* Reduced transparency accessibility (Apple Design §14) */
+@media (prefers-reduced-transparency: reduce) {
+  .apple-glass {
+    background: var(--bg-canvas);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .apple-glass-dark {
+    background: var(--bg-cinema);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+/* Reduced motion accessibility (Apple Design §14 + Choreograph) */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .video-card-media,
+  .pressable {
+    transition: opacity 180ms ease, background-color 180ms ease !important;
+  }
+  .pressable:active {
+    transform: none;
+  }
+}
