@@ -43,13 +43,13 @@ export function TimelineCraft() {
     <section
       id="oficio"
       ref={containerRef}
-      className="relative h-[210svh] bg-[var(--bg-cinema)] text-[var(--ink-on-dark)] lg:h-[195vh]"
+      className="relative h-[210svh] touch-pan-y overflow-x-clip bg-[var(--bg-cinema)] text-[var(--ink-on-dark)] lg:h-[195vh]"
     >
-      <div className="sticky top-0 flex min-h-[100svh] items-center">
+      <div className="sticky top-0 flex min-h-[100svh] items-center overflow-x-clip">
         <div className="mx-auto w-full max-w-6xl px-5 py-12 sm:px-8 sm:py-16">
           <div className="grid gap-8 lg:grid-cols-12 lg:items-center lg:gap-12">
             {/* Left column */}
-            <div className="lg:col-span-6">
+            <div className="min-w-0 lg:col-span-6">
               <div className="flex flex-wrap items-center justify-center gap-3 lg:justify-start">
                 <h2 className="font-display text-3xl font-medium tracking-[-0.025em] text-[var(--ink-on-dark)] sm:text-5xl">
                   Editado en
@@ -112,7 +112,7 @@ export function TimelineCraft() {
             </div>
 
             {/* Right column: CapCut PRO Timeline with scroll-driven vertical golden playhead */}
-            <div className="lg:col-span-6">
+            <div className="min-w-0 lg:col-span-6">
               <div className="relative overflow-hidden rounded-2xl border border-[var(--border-on-dark)] bg-[var(--bg-cinema-elevated)] p-4 sm:p-6">
                 <div className="font-timecode mb-4 flex items-center justify-between border-b border-[var(--border-on-dark)] pb-2.5 text-[11px] text-[var(--ink-on-dark-muted)]">
                   <span>00:00</span>
